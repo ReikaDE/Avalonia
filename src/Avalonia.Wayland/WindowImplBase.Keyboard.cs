@@ -54,8 +54,18 @@ partial class WindowBaseImpl
             return args;
         }
 
+        void IWSurfaceEventSink.OnKeyboardEnter() => OnKeyboardFocusChanged(true);
+
+        /// <summary>
+        /// Keyboard focus entered or left this surface. xdg toplevels take their
+        /// activation from the configure state instead; roles without one (layer
+        /// surfaces) use this.
+        /// </summary>
+        protected virtual void OnKeyboardFocusChanged(bool focused) { }
+
         void IWSurfaceEventSink.OnKeyboardLeave()
         {
+            OnKeyboardFocusChanged(false);
             if (InputRoot is null)
                 return;
             ScheduleInput(new RawKeyboardLeaveEventArgs(Keyboard, 0, InputRoot));

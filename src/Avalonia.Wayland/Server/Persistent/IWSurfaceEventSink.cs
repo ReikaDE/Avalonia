@@ -38,6 +38,7 @@ internal interface IWSurfaceEventSink
     /// Repeated key presses use the new values.
     /// </summary>
     void OnHeldKeyChanged(RawInputModifiers modifiers, WaylandKeyInfo key);
+    void OnKeyboardEnter();
     void OnKeyboardLeave();
     void OnKeyRepeatInfo(int rate, int delay);
 

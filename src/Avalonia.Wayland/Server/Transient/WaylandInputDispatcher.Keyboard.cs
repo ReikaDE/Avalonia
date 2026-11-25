@@ -135,6 +135,7 @@ partial class WaylandInputDispatcher
             {
                 handler._focusedSurface = WaylandInputDispatcher.FindSurfaceForWlSurface(surface);
                 handler._focusedSurface?.EventSink?.OnKeyRepeatInfo(handler._repeatRate, handler._repeatDelay);
+                handler._focusedSurface?.EventSink?.OnKeyboardEnter();
 
                 if (handler._seat.DataDevice != null)
                     handler._seat.DataDevice.LastInputSerial = serial;

@@ -268,6 +268,21 @@ internal sealed class LayerShellWindowImpl : WindowBaseImpl, IWindowImpl
             _surfaceProxy?.SetPendingAckSerial(configure.Serial);
         }
 
+        private bool _keyboardFocused;
+
+        protected override void OnKeyboardFocusChanged(bool focused)
+        {
+            // A layer surface has no xdg "activated" state; keyboard focus is
+            // the closest equivalent, so drive Activated/Deactivated from it.
+            if (IsDisposed || focused == _keyboardFocused)
+                return;
+            _keyboardFocused = focused;
+            if (focused)
+                Parent.Activated?.Invoke();
+            else
+                Parent.Deactivated?.Invoke();
+        }
+
         public void OnClosed()
         {
             if (IsDisposed)
