@@ -38,6 +38,8 @@ class WLayerSurface : WSurface, IWLayerSurface, IWXdgPopupParent
     private uint _width;
     private uint _height;
     private ZwlrLayerSurfaceV1.AnchorEnum _anchor;
+    private readonly bool _stretchWidth;
+    private readonly bool _stretchHeight;
     private int _exclusiveZone;
     private Thickness _margin;
     private ZwlrLayerSurfaceV1.KeyboardInteractivityEnum _keyboardInteractivity;
@@ -52,8 +54,10 @@ class WLayerSurface : WSurface, IWLayerSurface, IWXdgPopupParent
     {
         _eventSink = eventSink;
         _options = options;
-        _width = ClampSize(options.Width);
-        _height = ClampSize(options.Height);
+        _stretchWidth = options.Width == 0;
+        _stretchHeight = options.Height == 0;
+        _width = _stretchWidth ? 0 : ClampSize(options.Width);
+        _height = _stretchHeight ? 0 : ClampSize(options.Height);
         _anchor = ToWayland(options.Anchor);
         _exclusiveZone = options.ExclusiveZone;
         _margin = options.Margin;
@@ -200,8 +204,10 @@ class WLayerSurface : WSurface, IWLayerSurface, IWXdgPopupParent
 
     public void SetSize(uint width, uint height)
     {
-        _width = Math.Max(1, width);
-        _height = Math.Max(1, height);
+        // A stretched axis stays 0 so the compositor keeps sizing it, for
+        // example when the output's mode or scale changes.
+        _width = _stretchWidth ? 0 : Math.Max(1, width);
+        _height = _stretchHeight ? 0 : Math.Max(1, height);
 
         if (_layerSurface is null)
             return;

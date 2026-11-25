@@ -8,8 +8,11 @@ using Avalonia.Wayland.Server.Transient;
 
 namespace Avalonia.Wayland;
 
-partial class WindowImpl
+partial class WindowBaseImpl
 {
+    /// <summary>The surface text input is routed through; null when the window has none.</summary>
+    internal virtual WSurfaceProxy? TextInputSurfaceProxy => null;
+
     /// <summary>
     /// UI-thread broker for text input. Combines two responsibilities so they
     /// stay coherent on compositors with or without zwp_text_input_v3:
@@ -26,10 +29,10 @@ partial class WindowImpl
     /// broker registers with the surface, so the methods below run on the UI
     /// thread despite being invoked by the worker.
     /// </remarks>
-    private sealed class WaylandTextInputMethod
+    internal sealed class WaylandTextInputMethod
         : ITextInputMethodImpl, IWaylandTextInputV3Events
     {
-        private readonly WindowImpl _owner;
+        private readonly WindowBaseImpl _owner;
         private TextInputMethodClient? _client;
         private bool _hasPreedit;
         private WaylandTextInputV3EventsProxy? _sinkProxy;
@@ -44,9 +47,9 @@ partial class WindowImpl
         // Tracks the surface proxy we registered the sink against. After
         // hide/show the surface is recreated; we need to re-register the
         // sink and re-apply the current text-input state.
-        private WXdgTopLevelProxy? _registeredAgainstSurface;
+        private WSurfaceProxy? _registeredAgainstSurface;
 
-        public WaylandTextInputMethod(WindowImpl owner)
+        public WaylandTextInputMethod(WindowBaseImpl owner)
         {
             _owner = owner;
         }
@@ -96,7 +99,7 @@ partial class WindowImpl
         /// </summary>
         public void OnSurfaceCreated()
         {
-            if (_owner._surfaceProxy is null)
+            if (_owner.TextInputSurfaceProxy is null)
                 return;
             // Force re-registration on the new surface even if we already
             // have a sink proxy — the worker-side sink lives on WSurface and
@@ -114,7 +117,7 @@ partial class WindowImpl
 
         private void ApplyTextInputStateToSurface(bool hasClient, bool supportsPreedit, bool supportsSurrounding)
         {
-            var proxy = _owner._surfaceProxy;
+            var proxy = _owner.TextInputSurfaceProxy;
             if (proxy is null)
                 return;
 
@@ -129,13 +132,13 @@ partial class WindowImpl
         }
 
         public void SetCursorRect(Rect rect) =>
-            _owner._surfaceProxy?.SetTextInputCursorRect(rect);
+            _owner.TextInputSurfaceProxy?.SetTextInputCursorRect(rect);
 
         public void SetOptions(TextInputOptions options) =>
-            _owner._surfaceProxy?.SetTextInputOptions(options);
+            _owner.TextInputSurfaceProxy?.SetTextInputOptions(options);
 
         public void Reset() =>
-            _owner._surfaceProxy?.ResetTextInput();
+            _owner.TextInputSurfaceProxy?.ResetTextInput();
 
         void IWaylandTextInputV3Events.OnImeUpdate(
             int sessionToken,
@@ -219,7 +222,7 @@ partial class WindowImpl
                 return;
             var text = client.SurroundingText ?? string.Empty;
             var selection = client.Selection;
-            _owner._surfaceProxy?.SetTextInputSurroundingText(text, selection.End, selection.Start);
+            _owner.TextInputSurfaceProxy?.SetTextInputSurroundingText(text, selection.End, selection.Start);
         }
 
         private void UnsubscribeClient()

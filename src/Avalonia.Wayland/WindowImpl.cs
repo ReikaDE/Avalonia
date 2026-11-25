@@ -171,6 +171,8 @@ internal partial class WindowImpl : WindowBaseImpl, IWindowImpl, IWaylandOptions
 
     internal override WXdgShellSurfaceProxy? SurfaceProxy => _surfaceProxy;
 
+    internal override WSurfaceProxy? TextInputSurfaceProxy => _surfaceProxy;
+
     public override IPopupImpl? CreatePopup() => new PopupImpl(Client, this);
 
     // TODO: Query client decorations

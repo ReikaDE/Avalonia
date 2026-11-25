@@ -112,13 +112,17 @@ public sealed record LayerShellOptions
 
     internal void Validate()
     {
-        if (!double.IsFinite(Width) || Width <= 0)
+        // Zero means "stretch between the anchored edges", which the protocol
+        // allows only when both opposite edges are anchored.
+        if (!double.IsFinite(Width) || Width < 0 ||
+            (Width == 0 && !Anchor.HasFlag(LayerShellAnchor.Left | LayerShellAnchor.Right)))
             throw new ArgumentOutOfRangeException(
-                nameof(Width), Width, "Width must be a finite, positive number.");
+                nameof(Width), Width, "Width must be positive, or zero when anchored to both left and right.");
 
-        if (!double.IsFinite(Height) || Height <= 0)
+        if (!double.IsFinite(Height) || Height < 0 ||
+            (Height == 0 && !Anchor.HasFlag(LayerShellAnchor.Top | LayerShellAnchor.Bottom)))
             throw new ArgumentOutOfRangeException(
-                nameof(Height), Height, "Height must be a finite, positive number.");
+                nameof(Height), Height, "Height must be positive, or zero when anchored to both top and bottom.");
 
         if (string.IsNullOrWhiteSpace(Namespace))
             throw new ArgumentException(

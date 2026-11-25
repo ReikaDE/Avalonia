@@ -49,6 +49,12 @@ internal sealed class LayerShellWindowImpl : WindowBaseImpl, IWindowImpl
 
     internal override WSurfaceProxy? SurfaceProxyForCursor => _surfaceProxy;
 
+    internal override WSurfaceProxy? TextInputSurfaceProxy => _surfaceProxy;
+
+    // Reika: text input on layer surfaces that can take the keyboard
+    // (launcher and overview search fields, IME included).
+    private WaylandTextInputMethod? _textInputMethod;
+
     public override IPopupImpl? CreatePopup() => new PopupImpl(Client, this);
 
     public override Size? FrameSize => null;
@@ -182,7 +188,9 @@ internal sealed class LayerShellWindowImpl : WindowBaseImpl, IWindowImpl
     public override object? TryGetFeature(Type featureType)
     {
         if (featureType == typeof(ITextInputMethodImpl))
-            return null;
+            return _options.KeyboardInteractivity == LayerShellKeyboardInteractivity.None
+                ? null
+                : _textInputMethod ??= new WaylandTextInputMethod(this);
 
         if (featureType == typeof(IStorageProvider))
             return _storageProvider ??= new FallbackStorageProvider(BuildStorageFactories());
@@ -215,8 +223,9 @@ internal sealed class LayerShellWindowImpl : WindowBaseImpl, IWindowImpl
                 new WLayerSurfaceEventSinkProxy(this, WaylandMarshallers.UIThread),
                 Parent._options with
                 {
-                    Width = Parent._requestedSize.Width,
-                    Height = Parent._requestedSize.Height,
+                    // Keep 0 (stretch) as given; otherwise use the size layout asked for.
+                    Width = Parent._options.Width == 0 ? 0 : Parent._requestedSize.Width,
+                    Height = Parent._options.Height == 0 ? 0 : Parent._requestedSize.Height,
                 });
 
             _surfaceProxy = _handle.Proxy;
@@ -230,6 +239,8 @@ internal sealed class LayerShellWindowImpl : WindowBaseImpl, IWindowImpl
 
             if (Parent.CurrentCursor is not null)
                 Parent.ApplyCurrentCursor(_surfaceProxy);
+
+            Parent._textInputMethod?.OnSurfaceCreated();
         }
 
         protected override void DisconnectFromSurface()
