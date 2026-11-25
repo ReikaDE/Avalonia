@@ -88,9 +88,19 @@ class WLayerSurface : WSurface, IWLayerSurface, IWXdgPopupParent
         _mapped = false;
         _pendingChildPopups.Clear();
 
+        WlOutput? output = null;
+        if (_options.OutputName is { } outputName)
+        {
+            output = globals.Outputs.Outputs.FirstOrDefault(o => o.OutputName == outputName)?.WlOutput;
+            if (output is null)
+                Avalonia.Logging.Logger.TryGet(Avalonia.Logging.LogEventLevel.Warning, "Wayland")?.Log(this,
+                    "Layer surface {Namespace}: output {Output} not found, letting the compositor choose",
+                    _options.Namespace, outputName);
+        }
+
         _layerSurface = globals.LayerShell.GetLayerSurface(
             WlSurface!,
-            output: null,
+            output,
             _options.Layer switch
             {
                 LayerShellLayer.Background => ZwlrLayerShellV1.LayerEnum.Background,
@@ -283,7 +293,7 @@ class WLayerSurface : WSurface, IWLayerSurface, IWXdgPopupParent
     private static uint ClampSize(double value) =>
         (uint)Math.Max(1, Math.Round(value, MidpointRounding.AwayFromZero));
 
-    private static ZwlrLayerSurfaceV1.AnchorEnum ToWayland(LayerShellAnchor anchor)
+    internal static ZwlrLayerSurfaceV1.AnchorEnum ToWayland(LayerShellAnchor anchor)
     {
         var result = (ZwlrLayerSurfaceV1.AnchorEnum)0;
         if ((anchor & LayerShellAnchor.Top) != 0)
@@ -297,7 +307,7 @@ class WLayerSurface : WSurface, IWLayerSurface, IWXdgPopupParent
         return result;
     }
 
-    private static ZwlrLayerSurfaceV1.KeyboardInteractivityEnum ToWayland(
+    internal static ZwlrLayerSurfaceV1.KeyboardInteractivityEnum ToWayland(
         LayerShellKeyboardInteractivity mode) => mode switch
     {
         LayerShellKeyboardInteractivity.Exclusive =>

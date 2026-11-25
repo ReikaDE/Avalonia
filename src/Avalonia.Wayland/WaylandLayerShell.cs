@@ -54,4 +54,11 @@ public static class WaylandLayerShell
 
         return factory.CreateLayerShellWindow(options);
     }
+
+    /// <summary>
+    /// Returns the run-time controller for a layer surface created by
+    /// <see cref="CreateWindowImpl"/>, or <c>null</c> for any other window.
+    /// </summary>
+    public static LayerShellSurface? GetSurface(IWindowImpl impl) =>
+        (impl as LayerShellWindowImpl)?.PublicSurface;
 }

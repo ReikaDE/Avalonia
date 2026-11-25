@@ -1,4 +1,5 @@
 using System;
+using Avalonia.Threading;
 using Avalonia.Controls;
 using Avalonia.Controls.Platform;
 using Avalonia.Dialogs;
@@ -22,7 +23,7 @@ namespace Avalonia.Wayland;
 /// </summary>
 internal sealed class LayerShellWindowImpl : WindowBaseImpl, IWindowImpl
 {
-    private readonly LayerShellOptions _options;
+    private LayerShellOptions _options;
     private LayerSurfaceCreateResult? _handle;
     private WLayerSurfaceProxy? _surfaceProxy;
     private FallbackStorageProvider? _storageProvider;
@@ -50,6 +51,25 @@ internal sealed class LayerShellWindowImpl : WindowBaseImpl, IWindowImpl
     internal override WSurfaceProxy? SurfaceProxyForCursor => _surfaceProxy;
 
     internal override WSurfaceProxy? TextInputSurfaceProxy => _surfaceProxy;
+
+    internal LayerShellOptions Options => _options;
+
+    private LayerShellSurface? _publicSurface;
+    internal LayerShellSurface PublicSurface => _publicSurface ??= new LayerShellSurface(this);
+
+    /// <summary>
+    /// Records a run-time change so a re-created surface (after Hide/Show or
+    /// a compositor restart) keeps it, and forwards it to the live surface.
+    /// </summary>
+    internal void UpdateOptions(Func<LayerShellOptions, LayerShellOptions> update, Action<WLayerSurfaceProxy> apply)
+    {
+        Dispatcher.UIThread.VerifyAccess();
+        var updated = update(_options);
+        updated.Validate();
+        _options = updated;
+        if (_surfaceProxy is { } proxy)
+            apply(proxy);
+    }
 
     // Reika: text input on layer surfaces that can take the keyboard
     // (launcher and overview search fields, IME included).

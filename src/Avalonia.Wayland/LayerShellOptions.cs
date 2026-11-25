@@ -101,6 +101,14 @@ public sealed record LayerShellOptions
     public string Namespace { get; init; } = "avalonia";
 
     /// <summary>
+    /// The output (by its <c>wl_output.name</c>, which is also
+    /// <see cref="Avalonia.Platform.Screen.DisplayName"/>) to place the surface
+    /// on. <c>null</c> lets the compositor choose. If the named output is gone
+    /// when the surface is created, the compositor chooses as well.
+    /// </summary>
+    public string? OutputName { get; init; }
+
+    /// <summary>
     /// Initial surface width in logical pixels. Must be greater than zero.
     /// </summary>
     public double Width { get; init; }
