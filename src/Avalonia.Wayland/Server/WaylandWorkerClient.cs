@@ -1,5 +1,6 @@
 using System;
 using System.Threading.Tasks;
+using Avalonia.Platform.Surfaces;
 using Avalonia;
 using Avalonia.Input.Raw;
 using Avalonia.Rendering.Composition;
@@ -126,6 +127,16 @@ class WaylandWorkerClient
     /// Creates a native <c>zwlr_layer_surface_v1</c> and returns the UI-thread
     /// proxy plus the initial configure task.
     /// </summary>
+    public WSessionLockProxy CreateSessionLock(WSessionLockEventSinkProxy sink) =>
+        new(new WSessionLock(_worker, sink), Marshaller);
+
+    public (WLockSurfaceProxy Proxy, Func<IPlatformRenderSurface[]> Surfaces, Task<LayerConfigure> Init) CreateLockSurfaceHandle(
+        WLayerSurfaceEventSinkProxy sink, WSessionLockProxy sessionLock, string? outputName)
+    {
+        var surface = new WLockSurface(_worker, sink, (WSessionLock)sessionLock.ProxyTarget, outputName);
+        return (new WLockSurfaceProxy(surface, Marshaller), () => surface.RenderSurfaces, surface.BasicInitCompleted);
+    }
+
     public LayerSurfaceCreateResult CreateLayerSurfaceHandle(
         WLayerSurfaceEventSinkProxy sink,
         LayerShellOptions options)

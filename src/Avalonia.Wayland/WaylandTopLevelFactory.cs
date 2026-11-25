@@ -11,6 +11,8 @@ namespace Avalonia.Wayland;
 class WaylandTopLevelFactory : IWindowingPlatform
 {
     private readonly WaylandWorkerClient _client;
+
+    internal WaylandWorkerClient Client => _client;
     private readonly bool _layerShellSupported;
 
     public WaylandTopLevelFactory(WaylandWorkerClient client, bool layerShellSupported)

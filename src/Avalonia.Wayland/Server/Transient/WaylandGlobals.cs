@@ -49,6 +49,9 @@ class WaylandGlobals
     /// toplevel or another backend.
     /// </summary>
     public ZwlrLayerShellV1? LayerShell { get; }
+
+    /// <summary>Bound when the compositor offers <c>ext_session_lock_manager_v1</c>.</summary>
+    public Avalonia.Wayland.Protocols.ExtSessionLockV1.ExtSessionLockManagerV1? SessionLockManager { get; }
     /// <summary>
     /// Bound only when the compositor advertises
     /// <c>zxdg_decoration_manager_v1</c> AND the platform option
@@ -167,6 +170,7 @@ class WaylandGlobals
         // wl_output v2 minimum.
         XdgOutputManager = Bind<ZxdgOutputManagerV1>(3, 3, null);
         LayerShell = Bind<ZwlrLayerShellV1>(1, 4, null);
+        SessionLockManager = Bind<Avalonia.Wayland.Protocols.ExtSessionLockV1.ExtSessionLockManagerV1>(1, 1, null);
         if (XdgOutputManager != null)
             Outputs.AttachXdgOutputManager(XdgOutputManager);
         // ForceDrawnDecorations is a test/debug option: skip binding the

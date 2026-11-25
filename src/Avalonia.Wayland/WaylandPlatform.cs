@@ -64,6 +64,7 @@ class WaylandPlatform
             return initError;
 
         WaylandLayerShell.IsSupported = worker.Globals?.LayerShell != null;
+        WaylandSessionLock.IsSupported = worker.Globals?.SessionLockManager != null;
 
         IDispatcherImpl dispatcherImpl = options.UseGLibMainLoop
             ? new WaylandGlibDispatcher(options.ExternalGLibMainLoopExceptionLogger)
