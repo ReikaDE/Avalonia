@@ -562,7 +562,8 @@ internal sealed class WaylandTextInputV3(ZwpTextInputManagerV3 manager)
         {
             if (wlSurface == null)
                 return null;
-            if (wlSurface.Tags.TryGetValue(typeof(WXdgShellSurface), out var tag))
+            // Any surface role (xdg or layer) is tagged as WSurface.
+            if (wlSurface.Tags.TryGetValue(typeof(WSurface), out var tag))
                 return (WSurface)tag;
             return null;
         }
