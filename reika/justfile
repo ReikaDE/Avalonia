@@ -1,0 +1,19 @@
+# Standalone build of Avalonia.Wayland for Reika DE.
+# Recipes follow Reika's shared names: build, test, install.
+
+configuration := "Release"
+feed := env("REIKA_FEED", justfile_directory() / "../artifacts/reika-feed")
+
+# Avalonia's internal source generators, needed as an analyzer.
+generators:
+    dotnet build ../src/tools/DevGenerators/DevGenerators.csproj -c Release -nologo -v q
+
+build: generators
+    dotnet build Avalonia.Wayland.csproj -c {{configuration}} -nologo
+
+# There are no Reika-specific tests yet; upstream's run with Avalonia's own build.
+test: build
+
+# Packs ReikaDE.Avalonia.Wayland into a local feed that other Reika repositories read.
+install: generators
+    dotnet pack Avalonia.Wayland.csproj -c {{configuration}} -nologo -o {{feed}}

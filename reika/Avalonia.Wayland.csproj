@@ -1,0 +1,67 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Builds Avalonia.Wayland from this fork's src/Avalonia.Wayland against the
+    published Avalonia packages of the same version. The assembly keeps its
+    upstream name and is signed with Avalonia's key so that the core
+    assemblies' InternalsVisibleTo grants still apply. It is packed as
+    ReikaDE.Avalonia.Wayland so it never collides with the upstream package.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>Avalonia.Wayland</AssemblyName>
+    <RootNamespace>Avalonia.Wayland</RootNamespace>
+    <AvaloniaVersion>12.2.0</AvaloniaVersion>
+    <ReikaRevision>1</ReikaRevision>
+    <Version>$(AvaloniaVersion)-reika.$(ReikaRevision)</Version>
+    <PackageId>ReikaDE.Avalonia.Wayland</PackageId>
+    <Authors>AvaloniaUI OÜ; ReikaDE contributors</Authors>
+    <Description>Avalonia's Wayland backend with wlr-layer-shell, ext-session-lock-v1, and the fixes Reika DE needs. Replaces the Avalonia.Wayland package.</Description>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageProjectUrl>https://github.com/ReikaDE/Avalonia</PackageProjectUrl>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <AssemblyVersion>12.2.0.0</AssemblyVersion>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <EnableRuntimeMarshalling>true</EnableRuntimeMarshalling>
+    <Nullable>enable</Nullable>
+    <LangVersion>preview</LangVersion>
+    <IsTrimmable>true</IsTrimmable>
+    <IsAotCompatible>true</IsAotCompatible>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <SignAssembly>true</SignAssembly>
+    <AssemblyOriginatorKeyFile>$(AvaloniaSrc)/build/avalonia.snk</AssemblyOriginatorKeyFile>
+    <EmitCompilerGeneratedFiles>true</EmitCompilerGeneratedFiles>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="/" />
+  </ItemGroup>
+  <PropertyGroup>
+    <AvaloniaSrc>$(MSBuildThisFileDirectory)..</AvaloniaSrc>
+    <AssemblyOriginatorKeyFile>$(AvaloniaSrc)/build/avalonia.snk</AssemblyOriginatorKeyFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(AvaloniaSrc)/src/Avalonia.Wayland/**/*.cs" Exclude="$(AvaloniaSrc)/src/Avalonia.Wayland/obj/**;$(AvaloniaSrc)/src/Avalonia.Wayland/bin/**" />
+    <Compile Include="$(AvaloniaSrc)/src/Shared/RawEventGrouping.cs" />
+    <Compile Include="$(AvaloniaSrc)/src/Avalonia.X11/X11IconLoader.cs" />
+    <Compile Include="$(AvaloniaSrc)/src/Avalonia.X11/Selections/UriListHelper.cs" />
+    <Compile Include="$(AvaloniaSrc)/src/Avalonia.X11/Interop/Glib.cs" />
+    <Compile Include="$(AvaloniaSrc)/src/Avalonia.X11/Dispatching/GlibDispatcherImplBase.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <!--
+      The packages' ref/ assemblies poison [NotClientImplementable] interfaces and
+      strip internal members, so compile against their lib/ assemblies instead.
+      The core assemblies grant InternalsVisibleTo to a signed Avalonia.Wayland.
+    -->
+    <PackageReference Include="Avalonia" Version="$(AvaloniaVersion)" ExcludeAssets="compile" GeneratePathProperty="true" />
+    <PackageReference Include="Avalonia.FreeDesktop" Version="$(AvaloniaVersion)" ExcludeAssets="compile" GeneratePathProperty="true" />
+    <PackageReference Include="NWayland" Version="0.11.0" />
+    <PackageReference Include="NWayland.Protocols.Wlr" Version="0.11.0" />
+    <!-- ext-session-lock-v1 has no published bindings; generate them from the XML. -->
+    <PackageReference Include="NWayland.Generator" Version="0.11.0" PrivateAssets="all" />
+    <AdditionalFiles Include="$(AvaloniaSrc)/src/Avalonia.Wayland/Protocols/*.xml" NWaylandNamespace="Avalonia.Wayland.Protocols" />
+    <Reference Include="$(PkgAvalonia)/lib/net10.0/*.dll" Private="false" />
+    <Reference Include="$(PkgAvalonia_FreeDesktop)/lib/net10.0/Avalonia.FreeDesktop.dll" Private="false" />
+    <Analyzer Include="$(AvaloniaSrc)/src/tools/DevGenerators/bin/Release/netstandard2.0/DevGenerators.dll" />
+  </ItemGroup>
+</Project>
