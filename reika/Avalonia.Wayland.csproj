@@ -10,7 +10,7 @@
     <TargetFramework>net10.0</TargetFramework>
     <AssemblyName>Avalonia.Wayland</AssemblyName>
     <RootNamespace>Avalonia.Wayland</RootNamespace>
-    <AvaloniaVersion>12.2.0</AvaloniaVersion>
+    <AvaloniaVersion>12.2.1</AvaloniaVersion>
     <ReikaRevision>1</ReikaRevision>
     <Version>$(AvaloniaVersion)-reika.$(ReikaRevision)</Version>
     <PackageId>ReikaDE.Avalonia.Wayland</PackageId>
@@ -19,7 +19,7 @@
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageProjectUrl>https://github.com/ReikaDE/Avalonia</PackageProjectUrl>
     <PackageReadmeFile>README.md</PackageReadmeFile>
-    <AssemblyVersion>12.2.0.0</AssemblyVersion>
+    <AssemblyVersion>12.2.1.0</AssemblyVersion>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <EnableRuntimeMarshalling>true</EnableRuntimeMarshalling>
     <Nullable>enable</Nullable>

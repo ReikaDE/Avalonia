@@ -6,7 +6,7 @@ Avalonia packages.
 
 ## Contents
 
-The `reika/main` branch is Avalonia 12.2.0, plus
+The `reika/main` branch is Avalonia 12.2.1, plus
 [AvaloniaUI/Avalonia#22945](https://github.com/AvaloniaUI/Avalonia/pull/22945)
 (wlr-layer-shell support), plus these patches, each also on its own topic
 branch:
