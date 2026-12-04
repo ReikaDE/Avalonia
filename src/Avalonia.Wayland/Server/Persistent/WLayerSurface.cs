@@ -329,7 +329,7 @@ class WLayerSurface : WSurface, IWLayerSurface, IWXdgPopupParent
             p._width = w;
             p._height = h;
 
-            var configure = new LayerConfigure(serial, (int)w, (int)h);
+            var configure = new LayerConfigure(serial, (int)w, (int)h, p.CurrentScale);
             p._basicInitCompleted.TrySetResult(configure);
             p._eventSink.OnConfigure(configure);
             p.Worker.WakeupRenderLoop();

@@ -27,6 +27,11 @@ partial class WindowImpl
             var initialBatch = _handle.BasicInitCompleted.GetAwaiter().GetResult();
             _initialBatch = initialBatch;
 
+            // Apply the scale before the first frame; the posted scale event
+            // would only reach the UI thread after the render loop drew at 1.
+            if (initialBatch.Scale is { } scale)
+                Parent.UpdateScaling(scale);
+
             Parent.ApplyConfigureBatch(initialBatch);
 
             // If compositor didn't provide a size, auto-size

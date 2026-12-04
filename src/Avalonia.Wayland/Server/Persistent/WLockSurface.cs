@@ -117,7 +117,7 @@ internal sealed class WLockSurface : WSurface, IWLockSurface
     {
         protected override void Configure(ExtSessionLockSurfaceV1 sender, uint serial, uint width, uint height)
         {
-            var configure = new LayerConfigure(serial, (int)width, (int)height);
+            var configure = new LayerConfigure(serial, (int)width, (int)height, p.CurrentScale);
             p._basicInitCompleted.TrySetResult(configure);
             p._eventSink.OnConfigure(configure);
             p.Worker.WakeupRenderLoop();

@@ -831,6 +831,7 @@ class WXdgTopLevel : WXdgShellSurface, IWXdgTopLevel
         var batch = _pendingBatch;
         batch.Serial = serial;
         batch.MaxSize = CalculateMaxSize();
+        batch.Scale = CurrentScale;
         _pendingBatch = new();
         
         _topLevelEventSink.OnConfigure(batch);

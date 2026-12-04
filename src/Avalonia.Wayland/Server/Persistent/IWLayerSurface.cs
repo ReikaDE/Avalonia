@@ -10,7 +10,7 @@ namespace Avalonia.Wayland.Server.Persistent;
 /// instance it completes <see cref="WLayerSurface.BasicInitCompleted"/> with;
 /// the UI sink compares by reference to skip the duplicate initial delivery.
 /// </summary>
-internal sealed class LayerConfigure(uint serial, int width, int height)
+internal sealed class LayerConfigure(uint serial, int width, int height, double scale)
 {
     public uint Serial { get; } = serial;
 
@@ -19,6 +19,13 @@ internal sealed class LayerConfigure(uint serial, int width, int height)
 
     /// <summary>Configured surface height in logical pixels.</summary>
     public int Height { get; } = height;
+
+    /// <summary>
+    /// The surface's render scale when the configure arrived. The compositor
+    /// may send the preferred scale before the first configure; carrying it
+    /// here lets the first frame use it instead of a scale of 1.
+    /// </summary>
+    public double Scale { get; } = scale;
 }
 
 /// <summary>

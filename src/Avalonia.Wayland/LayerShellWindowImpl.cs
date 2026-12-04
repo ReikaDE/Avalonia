@@ -254,6 +254,9 @@ internal sealed class LayerShellWindowImpl : WindowBaseImpl, IWindowImpl
 
             var initial = _handle.BasicInitCompleted.GetAwaiter().GetResult();
             _initialConfigure = initial;
+            // Apply the scale before the first frame; the posted scale event
+            // would only reach the UI thread after the render loop drew at 1.
+            Parent.UpdateScaling(initial.Scale);
             Parent.ApplyConfigure(initial);
             _surfaceProxy.SetPendingAckSerial(initial.Serial);
 

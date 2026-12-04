@@ -39,6 +39,14 @@ class XdgConfigureBatch
     /// </summary>
     public DecorationMode? InitialDecorationMode;
 
+    /// <summary>
+    /// The surface's render scale when the batch completed; <c>null</c> for
+    /// the placeholder batch of popups. The compositor may send the
+    /// preferred scale before the first configure; carrying it here lets
+    /// the first frame use it instead of a scale of 1.
+    /// </summary>
+    public double? Scale;
+
     public static XdgToplevelStates ParseStates(ReadOnlySpan<byte> data)
     {
         var states = XdgToplevelStates.None;

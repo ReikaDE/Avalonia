@@ -194,6 +194,9 @@ internal sealed class LockSurfaceWindowImpl : WindowBaseImpl, IWindowImpl
 
             var initial = handle.Init.GetAwaiter().GetResult();
             _initialConfigure = initial;
+            // Apply the scale before the first frame; the posted scale event
+            // would only reach the UI thread after the render loop drew at 1.
+            Parent.UpdateScaling(initial.Scale);
             Parent.ApplyConfigure(initial);
             _surfaceProxy.SetPendingAckSerial(initial.Serial);
 
