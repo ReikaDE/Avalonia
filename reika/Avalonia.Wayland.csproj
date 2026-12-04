@@ -11,7 +11,7 @@
     <AssemblyName>Avalonia.Wayland</AssemblyName>
     <RootNamespace>Avalonia.Wayland</RootNamespace>
     <AvaloniaVersion>12.2.1</AvaloniaVersion>
-    <ReikaRevision>1</ReikaRevision>
+    <ReikaRevision>2</ReikaRevision>
     <Version>$(AvaloniaVersion)-reika.$(ReikaRevision)</Version>
     <PackageId>ReikaDE.Avalonia.Wayland</PackageId>
     <Authors>AvaloniaUI OÜ; ReikaDE contributors</Authors>
